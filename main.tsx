@@ -33,7 +33,7 @@ import { Social, Console, Contact } from "./Widgets";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
-import { Stack, WorkflowDemo } from "./Details";
+import { Stack, WorkflowDemo, PublishingDemo } from "./Details";
 
 const Orb = lazy(() => import("./Orb"));
 const sections = [
@@ -311,7 +311,7 @@ function App() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                   >
-                    {pr.featured ? (
+                    {pr.visual === "crm" ? <PublishingDemo /> : pr.featured ? (
                       <a
                         className="productShot"
                         target="_blank"
@@ -361,10 +361,10 @@ function App() {
                         >
                           <span>Case study</span> <ArrowUpRight />
                         </button>
-                        <a href={pr.url} target="_blank" rel="noreferrer">
+                        {pr.url && <a href={pr.url} target="_blank" rel="noreferrer">
                           {pr.featured ? "Visit site" : "GitHub"}
                           <ArrowUpRight />
-                        </a>
+                        </a>}
                       </div>
                     </div>
                   </motion.article>
@@ -414,7 +414,7 @@ function App() {
             <p>{p.details}</p>
             <details>
               <summary>
-                Certifications <ChevronDown />
+                Certifications & activities <ChevronDown />
               </summary>
               {certificates.map((s) => (
                 <p key={s}>{s}</p>
@@ -479,7 +479,7 @@ function App() {
                   <p key={s}>{s}</p>
                 ))}
                 <b>{project.stack.split(",").join(" · ")}</b>
-                <a
+                {project.url && <a
                   className="external"
                   href={project.url}
                   target="_blank"
@@ -489,7 +489,7 @@ function App() {
                     ? "Visit product website"
                     : "View source on GitHub"}{" "}
                   <ArrowUpRight />
-                </a>
+                </a>}
               </>
             ) : (
               <>
