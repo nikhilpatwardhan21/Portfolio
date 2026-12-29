@@ -156,7 +156,17 @@ export function Contact() {
         </label>
         <label>
           Message
-          <textarea name="message" required maxLength={1200} rows={4} />
+          <textarea
+            name="message"
+            required
+            maxLength={1200}
+            rows={4}
+            onChange={({ currentTarget: field }) =>
+              field.setCustomValidity(
+                field.value && !field.value.trim() ? "Enter a message." : "",
+              )
+            }
+          />
         </label>
         <button className="btn primary">
           Open email draft <ArrowUpRight />

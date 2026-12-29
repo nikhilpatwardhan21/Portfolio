@@ -53,7 +53,13 @@ const categories = [
   "Full Stack",
 ];
 function App() {
-  const [light, theme] = useState(localStorage.theme === "light");
+  const [light, theme] = useState(() => {
+    try {
+      return localStorage.getItem("theme") === "light";
+    } catch {
+      return false;
+    }
+  });
   const [open, menu] = useState(false),
     [active, activate] = useState("Home");
   const [role, rotate] = useState(0),
@@ -96,12 +102,17 @@ function App() {
     }
     scroll();
     window.addEventListener("scroll", scroll);
+    const observer = new ResizeObserver(scroll);
+    observer.observe(document.body);
+    window.addEventListener("resize", scroll);
     window.addEventListener("keydown", key);
     const timer = matchMedia("(prefers-reduced-motion: reduce)").matches
       ? 0
       : setInterval(() => rotate((v) => (v + 1) % p.titles.length), 5200);
     return () => {
       clearInterval(timer);
+      observer.disconnect();
+      window.removeEventListener("resize", scroll);
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("keydown", key);
     };
@@ -129,6 +140,7 @@ function App() {
             <a
               className="logo"
               href="#home"
+              onClick={() => menu(false)}
               aria-label="Nikhil Patwardhan home"
             >
               <img src="/np.svg" alt="" /> <span>Nikhil Patwardhan</span>
@@ -139,7 +151,11 @@ function App() {
                 aria-label="Toggle theme"
                 onClick={() => {
                   theme(!light);
-                  localStorage.theme = light ? "dark" : "light";
+                  try {
+                    localStorage.setItem("theme", light ? "dark" : "light");
+                  } catch {
+                    // Keep the current theme in memory when storage is blocked.
+                  }
                 }}
               >
                 {light ? <Moon /> : <Sun />}
